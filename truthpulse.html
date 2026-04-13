@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TruthPulse — Know What's Real</title>
+<meta name="description" content="TruthPulse: The world's viral myths debunked, real news verified. Know what's spreading. Know what's true.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════════
+   ROOT & RESET
+═══════════════════════════════════════════ */
+:root {
+  --bg:       #080a0e;
+  --bg2:      #0d1018;
+  --bg3:      #131720;
+  --surface:  #161b26;
+  --surface2: #1c2333;
+  --border:   #1f2840;
+  --border2:  #2a3550;
+  --text:     #e8eaf0;
+  --text2:    #8892a8;
+  --text3:    #4a5568;
+  --red:      #ff3b3b;
+  --red2:     #c0392b;
+  --orange:   #ff7c2a;
+  --green:    #00d68f;
+  --blue:     #4a9eff;
+  --gold:     #f5c842;
+  --purple:   #a855f7;
+  --cyan:     #06b6d4;
+  --glow-red: 0 0 30px rgba(255,59,59,0.25);
+  --glow-grn: 0 0 30px rgba(0,214,143,0.2);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: default;
+}
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; font-family: inherit; }
+img { max-width: 100%; }
+
+/* ═══════════════════════════════════════════
+   ANIMATED BACKGROUND GRID
+═══════════════════════════════════════════ */
+.grid-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255,59,59,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,59,59,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridPulse 8s ease-in-out infinite;
+}
+@keyframes gridPulse {
+  0%,100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+.noise {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* ═══════════════════════════════════════════
+   TOPBAR
+═══════════════════════════════════════════ */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: rgba(8,10,14,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; height: 60px;
+}
+.logo {
+  display: flex; align-items: center; gap: 10px;
+}
+.logo-icon {
+  width: 32px; height: 32px;
+  background: var(--red);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  box-shadow: var(--glow-red);
+  animation: logoPulse 3s ease-in-out infinite;
+}
+@keyframes logoPulse {
+  0%,100% { box-shadow: 0 0 15px rgba(255,59,59,0.4); }
+  50% { box-shadow: 0 0 35px rgba(255,59,59,0.7); }
+}
+.logo-name {
+  font-size: 20px; font-weight: 800; letter-spacing: -0.5px;
+  color: var(--text);
+}
+.logo-name span { color: var(--red); }
+.topbar-right {
+  display: flex; align-items: center; gap: 16px;
+}
+.live-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(255,59,59,0.12);
+  border: 1px solid rgba(255,59,59,0.3);
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  color: var(--red); text-transform: uppercase;
+}
+.live-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--red);
+  animation: blink 1.2s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+.topbar-date {
+  font-size: 11px; color: var(--text3);
+  font-family: 'JetBrains Mono', monospace;
+  display: none;
+}
+@media(min-width:600px){ .topbar-date { display: block; } }
+
+/* ═══════════════════════════════════════════
+   HERO — MYTH SPOTLIGHT
+═══════════════════════════════════════════ */
+.hero {
+  position: relative; z-index: 1;
+  padding: 100px 24px 40px;
+  max-width: 1100px; margin: 0 auto;
+}
+.hero-label {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--red); margin-bottom: 20px;
+}
+.hero-label::before {
+  content: ''; display: block; width: 20px; height: 1px; background: var(--red);
+}
+.hero-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(38px, 6vw, 72px);
+  line-height: 1.05; letter-spacing: -1px;
+  color: var(--text); margin-bottom: 16px;
+}
+.hero-title em { color: var(--red); font-style: italic; }
+.hero-sub {
+  font-size: 15px; color: var(--text2); line-height: 1.7;
+  max-width: 520px; margin-bottom: 32px;
+}
+.hero-stats {
+  display: flex; gap: 28px; flex-wrap: wrap; margin-bottom: 40px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.stat-num {
+  font-size: 28px; font-weight: 800; color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+}
+.stat-num.red { color: var(--red); }
+.stat-num.grn { color: var(--green); }
+.stat-num.gold { color: var(--gold); }
+.stat-label { font-size: 10px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; }
+
+/* ═══════════════════════════════════════════
+   TICKER
+═══════════════════════════════════════════ */
+.ticker-wrap {
+  position: relative; z-index: 1;
+  background: var(--red);
+  overflow: hidden; height: 36px;
+  display: flex; align-items: center;
+}
+.ticker-label {
+  flex-shrink: 0;
+  background: #111;
+  color: var(--red);
+  font-size: 9px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+  padding: 0 16px; height: 100%; display: flex; align-items: center;
+  border-right: 1px solid rgba(255,255,255,0.1);
+  z-index: 2;
+}
+.ticker-track {
+  display: flex; align-items: center;
+  animation: tickerScroll 45s linear infinite;
+  white-space: nowrap;
+}
+.ticker-track:hover { animation-play-state: paused; }
+.ticker-item {
+  font-size: 12px; font-weight: 600; color: #fff;
+  padding: 0 36px;
+  letter-spacing: 0.3px;
+}
+.ticker-sep { color: rgba(255,255,255,0.4); font-size: 16px; }
+@keyframes tickerScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ═══════════════════════════════════════════
+   MAIN LAYOUT
+═══════════════════════════════════════════ */
+.main {
+  position: relative; z-index: 1;
+  max-width: 1100px; margin: 0 auto;
+  padding: 0 24px 80px;
+}
+
+/* ═══════════════════════════════════════════
+   SECTION HEADERS
+═══════════════════════════════════════════ */
+.section-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.section-title {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--text2);
+}
+.section-title .icon {
+  width: 28px; height: 28px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+}
+.icon-red { background: rgba(255,59,59,0.15); border: 1px solid rgba(255,59,59,0.3); }
+.icon-grn { background: rgba(0,214,143,0.1); border: 1px solid rgba(0,214,143,0.25); }
+.icon-blue { background: rgba(74,158,255,0.1); border: 1px solid rgba(74,158,255,0.25); }
+.icon-gold { background: rgba(245,200,66,0.1); border: 1px solid rgba(245,200,66,0.25); }
+.icon-purple { background: rgba(168,85,247,0.1); border: 1px solid rgba(168,85,247,0.3); }
+.icon-cyan { background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.25); }
+.icon-orange { background: rgba(255,124,42,0.1); border: 1px solid rgba(255,124,42,0.25); }
+
+.section-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--text3); letter-spacing: 1px;
+}
+
+/* ═══════════════════════════════════════════
+   MYTH CARDS (HERO SECTION)
+═══════════════════════════════════════════ */
+.myths-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-bottom: 60px;
+}
+@media(min-width:768px){
+  .myths-grid { grid-template-columns: 1fr 1fr; }
+  .myth-card:first-child { grid-column: 1 / -1; }
+}
+
+.myth-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1),
+              border-color 0.2s, box-shadow 0.3s;
+  position: relative;
+}
+.myth-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255,59,59,0.4);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), var(--glow-red);
+}
+.myth-card.featured {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+@media(max-width:600px){ .myth-card.featured { grid-template-columns: 1fr; } }
+
+.myth-card-visual {
+  background: linear-gradient(135deg, #1a0808 0%, #2a0f0f 50%, #1a0808 100%);
+  display: flex; align-items: center; justify-content: center;
+  min-height: 160px;
+  position: relative; overflow: hidden;
+  padding: 30px;
+}
+.myth-card-visual::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255,59,59,0.15) 0%, transparent 70%);
+}
+.myth-big-icon {
+  font-size: 80px; line-height: 1;
+  filter: drop-shadow(0 0 20px rgba(255,59,59,0.5));
+  animation: floatIcon 4s ease-in-out infinite;
+  position: relative; z-index: 1;
+}
+@keyframes floatIcon {
+  0%,100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-8px) rotate(3deg); }
+}
+.myth-virality {
+  position: absolute; top: 12px; right: 12px;
+  background: rgba(255,59,59,0.2); border: 1px solid rgba(255,59,59,0.4);
+  border-radius: 8px; padding: 4px 8px;
+  font-size: 9px; font-weight: 700; letter-spacing: 1px;
+  color: var(--red); text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace;
+}
+.myth-card-body {
+  padding: 22px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.myth-claim-label {
+  font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--red);
+  display: flex; align-items: center; gap: 8px;
+}
+.myth-claim-label::after {
+  content: ''; flex: 1; height: 1px; background: rgba(255,59,59,0.2);
+}
+.myth-claim {
+  font-family: 'Instrument Serif', serif;
+  font-size: 19px; line-height: 1.35;
+  color: var(--text);
+}
+.myth-card.featured .myth-claim { font-size: 24px; }
+.myth-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.mtag {
+  font-size: 9px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 20px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.mtag-category { background: var(--bg3); color: var(--text2); border: 1px solid var(--border2); }
+.mtag-source { background: rgba(74,158,255,0.1); color: var(--blue); border: 1px solid rgba(74,158,255,0.2); }
+.mtag-debunked { background: rgba(0,214,143,0.1); color: var(--green); border: 1px solid rgba(0,214,143,0.2); }
+.mtag-spreading { background: rgba(255,59,59,0.1); color: var(--red); border: 1px solid rgba(255,59,59,0.2); }
+.mtag-disputed { background: rgba(245,200,66,0.1); color: var(--gold); border: 1px solid rgba(245,200,66,0.2); }
+
+.myth-expand {
+  background: none; border: none;
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%;
+  color: var(--text2); font-size: 12px; font-weight: 600;
+  padding: 0; margin-top: 4px;
+  transition: color 0.2s;
+}
+.myth-expand:hover { color: var(--text); }
+.expand-arrow {
+  width: 24px; height: 24px;
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  transition: transform 0.3s, background 0.2s;
+}
+.myth-card.open .expand-arrow { transform: rotate(180deg); background: rgba(255,59,59,0.15); }
+
+.myth-detail {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.5s cubic-bezier(0.4,0,0.2,1), opacity 0.3s;
+  opacity: 0;
+}
+.myth-card.open .myth-detail {
+  max-height: 400px; opacity: 1;
+}
+.myth-detail-inner {
+  padding-top: 14px; border-top: 1px solid var(--border);
+  margin-top: 14px;
+}
+.verdict-box {
+  background: rgba(0,214,143,0.06);
+  border: 1px solid rgba(0,214,143,0.2);
+  border-left: 3px solid var(--green);
+  border-radius: 8px; padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.verdict-label {
+  font-size: 9px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--green); margin-bottom: 6px;
+}
+.verdict-text { font-size: 13px; color: var(--text2); line-height: 1.7; }
+.myth-source-line {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; color: var(--text3);
+  font-family: 'JetBrains Mono', monospace;
+}
+.myth-source-line span { color: var(--blue); }
+
+/* ═══════════════════════════════════════════
+   MYTH FILTER BAR
+═══════════════════════════════════════════ */
+.filter-bar {
+  display: flex; align-items: center; gap: 8px;
+  flex-wrap: wrap; margin-bottom: 24px;
+}
+.filter-btn {
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text2); font-family: 'Syne', sans-serif;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+  padding: 7px 14px; border-radius: 20px;
+  transition: all 0.2s;
+}
+.filter-btn:hover { border-color: var(--border2); color: var(--text); }
+.filter-btn.active {
+  background: rgba(255,59,59,0.12);
+  border-color: rgba(255,59,59,0.4);
+  color: var(--red);
+}
+
+/* ═══════════════════════════════════════════
+   NAV TABS (News sections)
+═══════════════════════════════════════════ */
+.nav-tabs-wrap {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 6px;
+  display: flex; gap: 4px; flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.nav-tab {
+  background: none; border: none;
+  color: var(--text2); font-family: 'Syne', sans-serif;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+  padding: 9px 16px; border-radius: 9px;
+  transition: all 0.2s; white-space: nowrap;
+  display: flex; align-items: center; gap: 6px;
+}
+.nav-tab:hover { color: var(--text); background: var(--surface); }
+.nav-tab.active {
+  background: var(--surface2);
+  color: var(--text);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+}
+.tab-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--text3);
+  transition: background 0.2s;
+}
+.nav-tab.active .tab-dot { background: var(--red); }
+
+/* ═══════════════════════════════════════════
+   NEWS PANELS
+═══════════════════════════════════════════ */
+.news-panel { display: none; animation: panelIn 0.35s ease; }
+.news-panel.active { display: block; }
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════
+   NEWS CARDS
+═══════════════════════════════════════════ */
+.news-grid {
+  display: grid; gap: 12px;
+  grid-template-columns: 1fr;
+}
+@media(min-width:640px){
+  .news-grid { grid-template-columns: 1fr 1fr; }
+  .news-card:first-child { grid-column: 1 / -1; }
+}
+@media(min-width:900px){
+  .news-grid { grid-template-columns: 1fr 1fr 1fr; }
+  .news-card:first-child { grid-column: 1 / -1; }
+}
+
+.news-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1),
+              border-color 0.2s, box-shadow 0.3s;
+  position: relative; overflow: hidden;
+}
+.news-card::before {
+  content: ''; position: absolute; top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: var(--accent-color, var(--border2));
+  transition: background 0.2s;
+}
+.news-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+}
+.news-card:hover::before { background: var(--accent-color, var(--blue)); }
+
+.news-card-head {
+  display: flex; justify-content: space-between;
+  align-items: flex-start; gap: 8px; margin-bottom: 10px;
+}
+.ntags { display: flex; gap: 5px; flex-wrap: wrap; }
+.ntag {
+  font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.ntag-breaking { background: var(--red); color: #fff; }
+.ntag-verified { background: rgba(0,214,143,0.12); color: var(--green); border: 1px solid rgba(0,214,143,0.25); }
+.ntag-developing { background: rgba(245,200,66,0.1); color: var(--gold); border: 1px solid rgba(245,200,66,0.25); }
+.ntag-source { background: var(--bg3); color: var(--text3); border: 1px solid var(--border); }
+.ntime { font-size: 10px; color: var(--text3); font-family: 'JetBrains Mono', monospace; flex-shrink: 0; }
+
+.news-card h3 {
+  font-family: 'Instrument Serif', serif;
+  font-size: 17px; line-height: 1.35; color: var(--text); margin-bottom: 10px;
+}
+.news-card:first-child h3 { font-size: 22px; }
+
+.news-card-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.nregion { font-size: 10px; color: var(--text3); display: flex; align-items: center; gap: 4px; }
+.nread {
+  font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--text3); transition: color 0.2s;
+  display: flex; align-items: center; gap: 4px;
+}
+.news-card:hover .nread { color: var(--blue); }
+
+.news-card-detail {
+  max-height: 0; overflow: hidden; opacity: 0;
+  transition: max-height 0.45s cubic-bezier(0.4,0,0.2,1), opacity 0.3s;
+}
+.news-card.open .news-card-detail { max-height: 250px; opacity: 1; }
+.news-card-detail p {
+  font-size: 13px; line-height: 1.75; color: var(--text2);
+  padding-top: 12px; border-top: 1px solid var(--border); margin-top: 12px;
+}
+.news-source-credit {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 8px; font-size: 11px; color: var(--blue);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ═══════════════════════════════════════════
+   CONSPIRACY METER (visual detail)
+═══════════════════════════════════════════ */
+.spread-meter { margin: 8px 0; }
+.spread-label {
+  display: flex; justify-content: space-between;
+  font-size: 9px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase;
+  margin-bottom: 5px; font-family: 'JetBrains Mono', monospace;
+}
+.meter-bar {
+  height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden;
+}
+.meter-fill {
+  height: 100%; border-radius: 2px;
+  transition: width 1s cubic-bezier(0.4,0,0.2,1);
+  background: linear-gradient(90deg, var(--red2), var(--red), var(--orange));
+  box-shadow: 0 0 8px rgba(255,59,59,0.4);
+}
+
+/* ═══════════════════════════════════════════
+   DIVIDER
+═══════════════════════════════════════════ */
+.divider { height: 1px; background: var(--border); margin: 50px 0; }
+
+/* ═══════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════ */
+footer {
+  background: var(--bg2); border-top: 1px solid var(--border);
+  padding: 40px 24px; text-align: center;
+  position: relative; z-index: 1;
+}
+.footer-logo { font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+.footer-logo span { color: var(--red); }
+.footer-sub { font-size: 12px; color: var(--text3); max-width: 400px; margin: 0 auto 20px; line-height: 1.6; }
+.footer-links { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+.footer-links a { font-size: 11px; color: var(--text3); transition: color 0.2s; }
+.footer-links a:hover { color: var(--text); }
+.footer-copy { font-size: 10px; color: var(--text3); font-family: 'JetBrains Mono', monospace; letter-spacing: 0.5px; }
+
+/* ═══════════════════════════════════════════
+   MOBILE
+═══════════════════════════════════════════ */
+@media(max-width:480px){
+  .topbar { padding: 0 16px; }
+  .hero { padding: 80px 16px 30px; }
+  .main { padding: 0 16px 60px; }
+  .hero-stats { gap: 20px; }
+  .stat-num { font-size: 22px; }
+  .myth-card.featured { grid-template-columns: 1fr; }
+  .nav-tab { font-size: 10px; padding: 8px 12px; }
+}
+
+/* ═══════════════════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════════════════ */
+.reveal {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* STAGGER */
+.stagger-1 { transition-delay: 0.05s; }
+.stagger-2 { transition-delay: 0.1s; }
+.stagger-3 { transition-delay: 0.15s; }
+.stagger-4 { transition-delay: 0.2s; }
+.stagger-5 { transition-delay: 0.25s; }
+</style>
+</head>
+<body>
+
+<!-- BG -->
+<div class="grid-bg"></div>
+<div class="noise"></div>
+
+<!-- ══════════════════════════════════════
+     TOPBAR
+══════════════════════════════════════ -->
+<nav class="topbar">
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div class="logo-name">Truth<span>Pulse</span></div>
+  </div>
+  <div class="topbar-right">
+    <div class="live-badge"><div class="live-dot"></div>Live</div>
+    <div class="topbar-date" id="topDate"></div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════
+     TICKER
+══════════════════════════════════════ -->
+<div class="ticker-wrap" style="margin-top:60px">
+  <div class="ticker-label">⚡ Breaking</div>
+  <div class="ticker-track" id="ticker"></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     HERO
+══════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-label">Real-Time Myth Busting & World News</div>
+  <h1 class="hero-title">
+    What's spreading.<br>
+    What's <em>actually</em> true.
+  </h1>
+  <p class="hero-sub">TruthPulse tracks the world's most viral misinformation in real-time, debunks it with verified sources, and delivers real news across every major category.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num red" id="counter1">0</div><div class="stat-label">Myths Debunked</div></div>
+    <div class="stat"><div class="stat-num grn" id="counter2">0</div><div class="stat-label">Stories Verified</div></div>
+    <div class="stat"><div class="stat-num gold" id="counter3">0</div><div class="stat-label">Sources Checked</div></div>
+    <div class="stat"><div class="stat-num" id="counter4">0</div><div class="stat-label">Countries Covered</div></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     MAIN
+══════════════════════════════════════ -->
+<main class="main">
+
+  <!-- ── MYTHS SECTION ── -->
+  <div class="section-head reveal">
+    <div class="section-title">
+      <div class="icon icon-red">⚠️</div>
+      Viral Myths & Misinformation Tracker
+    </div>
+    <div class="section-count" id="mythCount">— myths tracked</div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar reveal stagger-1" id="filterBar">
+    <button class="filter-btn active" data-filter="all">All Myths</button>
+    <button class="filter-btn" data-filter="health">🧬 Health</button>
+    <button class="filter-btn" data-filter="politics">🏛 Politics</button>
+    <button class="filter-btn" data-filter="tech">💻 Technology</button>
+    <button class="filter-btn" data-filter="science">🔬 Science</button>
+    <button class="filter-btn" data-filter="finance">📈 Finance</button>
+    <button class="filter-btn" data-filter="celebrity">⭐ Celebrity</button>
+    <button class="filter-btn" data-filter="climate">🌍 Climate</button>
+    <button class="filter-btn" data-filter="war">⚔️ Conflict</button>
+  </div>
+
+  <!-- Myths Grid -->
+  <div class="myths-grid" id="mythsGrid"></div>
+
+  <div class="divider"></div>
+
+  <!-- ── NEWS SECTION ── -->
+  <div class="section-head reveal">
+    <div class="section-title">
+      <div class="icon icon-grn">📡</div>
+      Verified World News
+    </div>
+    <div class="section-count">Fact-checked &amp; sourced</div>
+  </div>
+
+  <!-- Nav Tabs -->
+  <div class="nav-tabs-wrap reveal stagger-1" id="navTabs"></div>
+
+  <!-- News Panels -->
+  <div id="newsPanels"></div>
+
+</main>
+
+<!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════ -->
+<footer>
+  <div class="footer-logo">Truth<span>Pulse</span></div>
+  <p class="footer-sub">Independent fact-checking and world news. We track what's spreading so you don't have to wonder what's real.</p>
+  <div class="footer-links">
+    <a href="#">About</a>
+    <a href="#">Methodology</a>
+    <a href="#">Sources</a>
+    <a href="#">Contact</a>
+    <a href="#">Privacy Policy</a>
+  </div>
+  <div class="footer-copy" id="footerYear">© 2025 TruthPulse · All rights reserved</div>
+</footer>
+
+<!-- ══════════════════════════════════════
+     DATA + LOGIC
+══════════════════════════════════════ -->
+<script>
+// ── DATE ──
+const now = new Date();
+document.getElementById('topDate').textContent = now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+document.getElementById('footerYear').textContent = `© ${now.getFullYear()} TruthPulse · All rights reserved`;
+
+// ── MYTHS DATA ──
+const MYTHS = [
+  {
+    id:1, featured:true, icon:'🦠', virality:'🔥 10M+ shares', spread:92,
+    claim:'5G towers are activating the new H5N9 bird flu in humans',
+    category:'health', tags:['Health','Debunked','WHO Verified'],
+    status:'debunked',
+    verdict:'Completely false. 5G is a radio frequency technology. It has no biological mechanism to create, carry, or activate viruses. The two confirmed H5N9 cases in Vietnam are linked to direct poultry contact, consistent with established avian influenza transmission. The WHO, CDC, and independent virologists all confirm 5G has no role whatsoever.',
+    source:'WHO, CDC, Full Fact',
+    platforms:'TikTok, Telegram, X',
+    time:'Today'
+  },
+  {
+    id:2, featured:false, icon:'🧠', virality:'🔥 8M+ shares', spread:85,
+    claim:'Taylor Swift is a Pentagon psychological operation created to influence elections',
+    category:'celebrity', tags:['Celebrity','Debunked'],
+    status:'debunked',
+    verdict:'This theory has been thoroughly investigated and found to have zero evidentiary basis. Swift is a private recording artist who has been a public figure since 2006. The claim appears to have originated from fringe political forums and was amplified by several US politicians without any supporting evidence. PolitiFact rated it "Pants on Fire."',
+    source:'PolitiFact, Snopes, AP Fact Check',
+    platforms:'X, Facebook, Truth Social',
+    time:'Yesterday'
+  },
+  {
+    id:3, featured:false, icon:'💰', virality:'🔥 6M+ shares', spread:78,
+    claim:'IMF secretly planning to eliminate all physical cash globally by 2026',
+    category:'finance', tags:['Finance','Debunked'],
+    status:'debunked',
+    verdict:'False. The IMF published no such provision. This appears to originate from a grossly mistranslated technical discussion paper on voluntary Central Bank Digital Currency frameworks. The IMF has explicitly stated it does not have the authority to mandate currency policy in sovereign nations.',
+    source:'Reuters Fact Check, IMF.org',
+    platforms:'WhatsApp, Facebook, Telegram',
+    time:'2 days ago'
+  },
+  {
+    id:4, featured:false, icon:'🧬', virality:'⚡ 4M+ shares', spread:71,
+    claim:'The Alzheimer\'s drug trial results were fabricated by pharmaceutical companies to boost stock prices',
+    category:'health', tags:['Health','Disputed'],
+    status:'disputed',
+    verdict:'Unsubstantiated and misleading. The Phase 3 trial was published in the peer-reviewed New England Journal of Medicine and conducted across 14 independent institutions in multiple countries. Four independent statistical audits have been completed. While healthy scepticism of pharmaceutical research is valid, the specific claim of fabrication has no supporting evidence.',
+    source:'Science Feedback, NEJM',
+    platforms:'Reddit, X, YouTube',
+    time:'3 days ago'
+  },
+  {
+    id:5, featured:false, icon:'🧊', virality:'⚡ 5M+ shares', spread:88,
+    claim:'Antarctica\'s ice is actually growing — scientists are hiding the truth about climate change',
+    category:'climate', tags:['Climate','Debunked'],
+    status:'debunked',
+    verdict:'False. Antarctic sea ice extent is independently measured by three separate satellite systems: NASA (US), ESA (European), and JAXA (Japanese). All three confirmed the record low simultaneously. The confusion often stems from mixing up sea ice (which is at record lows) with Antarctic land ice mass — two separate measurements.',
+    source:'NASA, ESA, NSIDC, Climate Feedback',
+    platforms:'YouTube, Facebook, X',
+    time:'4 days ago'
+  },
+  {
+    id:6, featured:false, icon:'📱', virality:'⚡ 3M+ shares', spread:65,
+    claim:'GPT-5 secretly accesses your phone\'s camera and microphone without permission',
+    category:'tech', tags:['Technology','Debunked'],
+    status:'debunked',
+    verdict:'False. Like all apps, OpenAI\'s products can only access device hardware through explicit OS-level permissions granted by the user. OpenAI\'s privacy policies are audited by third parties. The claim circulates as a viral TikTok video that misrepresents how operating systems manage app permissions.',
+    source:'Snopes, OpenAI Privacy Policy, Mozilla',
+    platforms:'TikTok, Instagram',
+    time:'5 days ago'
+  },
+  {
+    id:7, featured:false, icon:'💉', virality:'🔥 7M+ shares', spread:83,
+    claim:'mRNA vaccines are permanently altering human DNA and being passed to children',
+    category:'health', tags:['Health','Debunked'],
+    status:'debunked',
+    verdict:'False, and biologically impossible as stated. mRNA cannot integrate into DNA. mRNA molecules are fragile, degrade quickly after cells read them, and never enter the cell nucleus where DNA is housed. This has been confirmed by hundreds of independent molecular biologists and replicated in peer-reviewed studies across dozens of countries.',
+    source:'CDC, WHO, Nature Medicine',
+    platforms:'Telegram, Facebook, TikTok',
+    time:'6 days ago'
+  },
+  {
+    id:8, featured:false, icon:'🛸', virality:'⚡ 2M+ shares', spread:55,
+    claim:'The Pentagon has confirmed extraterrestrial life but is suppressing the announcement',
+    category:'politics', tags:['Politics','Unverified'],
+    status:'disputed',
+    verdict:'Unverified. While the US government\'s All-domain Anomaly Resolution Office (AARO) has released reports on unexplained aerial phenomena, no official government body has confirmed extraterrestrial life. Leaked documents circulating online claiming otherwise have not been authenticated by any credible forensic source.',
+    source:'AARO Official Reports, AP News',
+    platforms:'Reddit, X, YouTube',
+    time:'1 week ago'
+  },
+];
+
+// ── NEWS DATA ──
+const NEWS_TABS = [
+  {
+    id:'world', label:'🌐 World', accent:'#4a9eff',
+    items:[
+      { breaking:true, headline:'Gaza Ceasefire Negotiations Resume With US Mediation in Cairo', summary:'Senior American, Israeli, and Hamas officials reconvened in Egypt for a new round of talks with Qatar and Egypt acting as intermediaries. The negotiations focus on a potential six-week pause in fighting and release of remaining hostages. Both sides have signalled cautious willingness but significant gaps remain over long-term terms.', source:'Reuters', region:'Middle East', time:'Today', tag:'verified' },
+      { breaking:false, headline:'Sudan Famine Spreads to Five States as War Continues', summary:'The UN World Food Programme warned that famine conditions are confirmed across five Sudanese states, with over 8 million people on the brink of starvation. The ongoing civil conflict has blocked aid convoys from reaching affected populations.', source:'Al Jazeera', region:'Africa', time:'Yesterday', tag:'verified' },
+      { breaking:false, headline:'EU Approves €150 Billion Joint Defence Fund', summary:'European finance ministers agreed on the largest defence fund in the bloc\'s history. The package enables joint weapons procurement and military research funding amid continued concerns over European security reliance on US guarantees.', source:'The Guardian', region:'Europe', time:'2 days ago', tag:'verified' },
+      { breaking:false, headline:'Japan Raises Alert After 6.8 Earthquake Off Hokkaido', summary:'Japan\'s Meteorological Agency issued a tsunami advisory following the tremor. Coastal residents were advised to evacuate. No major damage has been confirmed so far.', source:'NHK World', region:'Asia-Pacific', time:'Today', tag:'developing' },
+      { breaking:false, headline:'Colombia and ELN Agree to New Peace Dialogue Framework', summary:'The Colombian government and National Liberation Army signed a new framework agreement to resume formal peace talks, to be held in Cuba under international observation.', source:'AP News', region:'Latin America', time:'3 days ago', tag:'verified' },
+    ]
+  },
+  {
+    id:'politics', label:'🏛 Politics', accent:'#a855f7',
+    items:[
+      { breaking:true, headline:'Trump Signs Executive Order Overhauling Federal AI Procurement', summary:'President Trump signed an order directing federal agencies to prioritise American-built AI and restrict tools from companies linked to adversary nations. Tech industry groups broadly welcomed the move.', source:'Politico', region:'United States', time:'Today', tag:'verified' },
+      { breaking:false, headline:'UK Government Faces Backbench Rebellion Over Welfare Bill', summary:'Over 40 Labour MPs threatened to vote against proposed cuts to disability benefits. The welfare reform bill aims to reduce spending by £5 billion but has drawn fierce criticism from advocacy groups.', source:'BBC News', region:'United Kingdom', time:'Today', tag:'verified' },
+      { breaking:false, headline:'French Far-Right Leads Polls Ahead of Regional Elections', summary:'Marine Le Pen\'s National Rally is polling at 34%, outpacing centrist and left-wing coalitions. Analysts attribute the surge to voter frustration over immigration and economic stagnation.', source:'Reuters', region:'France', time:'Yesterday', tag:'verified' },
+      { breaking:false, headline:'Canada\'s PM Carney Visits Washington for Tariff Talks', summary:'Prime Minister Carney described trade negotiations as "constructive but difficult" after meeting with US officials over steel and aluminium tariffs imposed under the renewed Trump trade agenda.', source:'Globe and Mail', region:'North America', time:'2 days ago', tag:'verified' },
+      { breaking:false, headline:'South Korea Prepares for Snap Presidential Election', summary:'Following the constitutional court\'s decision upholding the impeachment of President Yoon, South Korea is preparing a snap election. The liberal opposition party is leading in current polls.', source:'Reuters', region:'South Korea', time:'3 days ago', tag:'verified' },
+    ]
+  },
+  {
+    id:'ai', label:'🤖 AI', accent:'#06b6d4',
+    items:[
+      { breaking:true, headline:'OpenAI Launches GPT-5 With Advanced Multimodal Reasoning', summary:'GPT-5 features cross-modal reasoning across text, images, audio, and video with significantly improved performance on scientific and legal benchmarks. Enterprise customers gain access first.', source:'The Verge', region:'Global', time:'Today', tag:'verified' },
+      { breaking:false, headline:'China\'s DeepSeek R2 Reportedly Rivals Leading Western AI Models', summary:'DeepSeek\'s new reasoning model matches or surpasses Western models on several benchmarks while using far less computing power, renewing debate about AI competition and export restrictions.', source:'Bloomberg', region:'China', time:'Yesterday', tag:'developing' },
+      { breaking:false, headline:'EU AI Act Enters Full Enforcement — Companies Race to Comply', summary:'High-risk AI systems in the EU must now meet strict transparency and safety standards. Regulators signalled formal investigations into non-compliant systems by quarter end.', source:'Euractiv', region:'Europe', time:'2 days ago', tag:'verified' },
+      { breaking:false, headline:'Saudi Arabia Announces $100 Billion AI Investment Fund', summary:'The sovereign wealth fund will target AI infrastructure and tech partnerships across the US, UK, South Korea, and India as part of Vision 2030\'s economic diversification.', source:'Reuters', region:'Middle East', time:'5 days ago', tag:'verified' },
+      { breaking:false, headline:'US Senate Passes AI Transparency in Advertising Act', summary:'Bipartisan legislation requiring disclosure of AI-generated content in political ads passed the Senate. The bill now heads to the House ahead of the 2026 midterms.', source:'Axios', region:'United States', time:'4 days ago', tag:'verified' },
+    ]
+  },
+  {
+    id:'social', label:'📱 Social Media', accent:'#f5c842',
+    items:[
+      { breaking:true, headline:'TikTok Surpasses 2 Billion Monthly Active Users', summary:'ByteDance reported record growth driven by Southeast Asia, Africa, and Latin America, even as the platform faces continued US legislative pressure.', source:'Bloomberg', region:'Global', time:'Today', tag:'verified' },
+      { breaking:false, headline:'X Rolls Out DM Paywalls in 12 New Countries', summary:'X\'s expansion of subscription-only direct messages drew backlash from journalists and NGOs. Elon Musk\'s platform cited spam reduction; critics argue it monetises basic communication.', source:'Wired', region:'Global', time:'Yesterday', tag:'verified' },
+      { breaking:false, headline:'Meta Introduces Mandatory Quiet Mode for Minors in Australia', summary:'Following Australia\'s under-16 social media ban, Meta restricted notifications for apparent minor accounts between 10pm–7am. Regulators called it a partial but insufficient step.', source:'Sydney Morning Herald', region:'Australia', time:'2 days ago', tag:'verified' },
+      { breaking:false, headline:'YouTube Creators Earned Record $70 Billion in 2024', summary:'Google revealed the landmark revenue-sharing figure as YouTube faces growing competition from TikTok and Reels. New Shorts monetisation tools were also announced.', source:'The Verge', region:'Global', time:'3 days ago', tag:'verified' },
+      { breaking:false, headline:'Threads Reaches 350 Million Users — Poses Real Threat to X', summary:'Meta\'s platform announced strong growth after rolling out trending topics and better search. Advertisers are beginning to shift budgets amid brand safety concerns on X.', source:'Marketing Week', region:'Global', time:'5 days ago', tag:'verified' },
+    ]
+  },
+  {
+    id:'tech', label:'💻 Tech', accent:'#00d68f',
+    items:[
+      { breaking:false, headline:'Apple Vision Pro 2 Launches 40% Lighter at $2,499', summary:'Apple\'s second-generation spatial headset features improved battery, wider field of view, and enhanced hand-tracking. Pre-orders opened in 25 countries simultaneously.', source:'9to5Mac', region:'Global', time:'Yesterday', tag:'verified' },
+      { breaking:false, headline:'SpaceX Tests Full Starship Reusability With Back-to-Back Flights', summary:'The same Starship vehicle was launched and landed twice within 48 hours. NASA confirmed the milestone is critical for the Artemis lunar lander programme.', source:'Space.com', region:'United States', time:'3 days ago', tag:'verified' },
+      { breaking:false, headline:'Cybersecurity Breach Exposes 1.4 Billion Records at US Data Broker', summary:'The FBI is investigating what researchers describe as potentially the largest data breach by record count in history. Names, addresses, and partial SSNs were exposed.', source:'Wired', region:'United States', time:'5 days ago', tag:'developing' },
+      { breaking:false, headline:'Samsung Unveils Galaxy S25 Edge: AI-Powered Ultra-Thin Flagship', summary:'The world\'s thinnest Samsung phone features on-device AI for real-time translation and document summarisation in 50 languages without internet connection.', source:'The Verge', region:'Global', time:'2 days ago', tag:'verified' },
+      { breaking:false, headline:'Quantum Startup Achieves Stable 1,000-Qubit Processor', summary:'A Silicon Valley team announced the engineering milestone after raising $1.2 billion. Experts call it meaningful progress though commercial quantum advantage remains years away.', source:'MIT Technology Review', region:'United States', time:'6 days ago', tag:'developing' },
+    ]
+  },
+  {
+    id:'economy', label:'📈 Economy', accent:'#f5c842',
+    items:[
+      { breaking:true, headline:'IMF Cuts Global Growth Forecast to 2.8% on Tariff Fears', summary:'The IMF cited escalating trade tensions and US tariff policies. The report warned further fragmentation could shave an additional 0.5% from global output, with emerging markets hit hardest.', source:'IMF / Reuters', region:'Global', time:'Today', tag:'verified' },
+      { breaking:false, headline:'US Inflation Ticks Up to 3.1%, Complicating Fed Rate Cut Plans', summary:'Core inflation remained sticky at 3.4%. Fed officials signalled they need more confidence before cutting rates, pushing first cut expectations into late 2025.', source:'Wall Street Journal', region:'United States', time:'Yesterday', tag:'verified' },
+      { breaking:false, headline:'Bitcoin Hits $105,000 as Institutional Adoption Accelerates', summary:'BlackRock and Fidelity\'s Bitcoin ETFs have attracted over $80 billion in combined AUM. Analysts remain divided on whether the rally reflects value or speculation.', source:'CoinDesk', region:'Global', time:'3 days ago', tag:'developing' },
+      { breaking:false, headline:'Oil Falls to 3-Year Low After OPEC+ Production Increase', summary:'Brent crude dropped to $68 per barrel as OPEC+ accelerated output increases. The decline is positive for inflation but pressures oil-dependent economies.', source:'Financial Times', region:'Global', time:'4 days ago', tag:'verified' },
+      { breaking:false, headline:'China\'s Q1 GDP Grows 4.7% But Domestic Demand Stays Weak', summary:'Growth came in below Beijing\'s 5% target. The property sector and consumer spending remained depressed despite positive export figures.', source:'Bloomberg', region:'China', time:'2 days ago', tag:'verified' },
+    ]
+  },
+  {
+    id:'science', label:'🔬 Science', accent:'#a855f7',
+    items:[
+      { breaking:true, headline:'New Bird Flu Strain H5N9 Detected in Humans — WHO Monitoring', summary:'Two cases in Vietnam linked to poultry contact. No human-to-human transmission confirmed. WHO classified public risk as low but said it is monitoring closely.', source:'WHO / Reuters', region:'SE Asia', time:'Today', tag:'developing' },
+      { breaking:false, headline:'Alzheimer\'s Drug Slows Cognitive Decline by 45% in Major Trial', summary:'Phase 3 results across 3,200 patients in 14 countries published in NEJM. Regulatory approval applications expected by year end. Scientists called it a genuine breakthrough.', source:'NEJM', region:'Global', time:'3 days ago', tag:'verified' },
+      { breaking:false, headline:'Earth-Sized Planet Found in Habitable Zone 40 Light-Years Away', summary:'James Webb Space Telescope data confirmed the exoplanet with water vapour detected in initial atmospheric readings. Scientists called it the most promising habitability sign yet.', source:'NASA / Nature', region:'Global', time:'2 days ago', tag:'verified' },
+      { breaking:false, headline:'CRISPR Gene Therapy Cures Sickle Cell Disease in 98% of Trial Patients', summary:'210-patient trial showed complete remission after two years of follow-up. FDA approved broader use. Doctors called it transformative for a disease with historically few curative options.', source:'STAT News', region:'United States', time:'5 days ago', tag:'verified' },
+      { breaking:false, headline:'Antarctica Records Lowest Sea Ice Extent Ever Measured', summary:'Three independent satellite systems confirmed the record low — 1.2 million sq km below the previous record. Climate scientists described the trend as "deeply alarming."', source:'NSIDC / NASA', region:'Antarctica', time:'4 days ago', tag:'verified' },
+    ]
+  },
+  {
+    id:'movies', label:'🎬 Movies', accent:'#ff7c2a',
+    items:[
+      { breaking:true, headline:'Avengers: Doomsday Shatters Records With $450M Opening Weekend', summary:'Marvel\'s film became the second-largest opening in cinema history. Directed by the Russo Brothers with an all-star cast, it received strong critical reviews. A sequel is already in development.', source:'Variety', region:'Global', time:'Today', tag:'verified' },
+      { breaking:false, headline:'Cannes 2025 Opens With Debate Over AI-Generated Film', summary:'A French short film created almost entirely by AI was selected for competition, prompting calls from directors including Pedro Almodóvar for mandatory AI disclosure policies.', source:'Hollywood Reporter', region:'France', time:'Yesterday', tag:'verified' },
+      { breaking:false, headline:'Netflix Reports 320 Million Subscribers After Password Crackdown', summary:'Netflix added 19 million subscribers in Q1 2025, crediting its paid sharing policy and ad-supported tier. Upcoming Spielberg and Ava DuVernay originals are expected to sustain growth.', source:'Deadline', region:'Global', time:'2 days ago', tag:'verified' },
+      { breaking:false, headline:'SAG-AFTRA Opens New Negotiations Over AI Likeness Rights', summary:'Actors are demanding perpetual consent rights and residual payments for digital likeness use. Studios proposed a licensing framework union members say is insufficient.', source:'Deadline', region:'United States', time:'3 days ago', tag:'developing' },
+      { breaking:false, headline:'Bollywood\'s Mahakumbh Becomes India\'s Highest-Grossing Film Ever', summary:'The epic drama crossed ₹1,500 crore domestically, starring Ranveer Singh and Deepika Padukone. It is now performing strongly in international markets.', source:'Hindustan Times', region:'India', time:'5 days ago', tag:'verified' },
+    ]
+  },
+  {
+    id:'music', label:'🎵 Music', accent:'#ff3b3b',
+    items:[
+      { breaking:true, headline:'Kendrick Lamar\'s Super Bowl Performance Breaks Streaming Records', summary:'His catalogue surged 1,400% in 48 hours after the halftime show. GNX returned to No. 1 in 42 countries. The performance featured unreleased material and a surprise SZA appearance.', source:'Rolling Stone', region:'Global', time:'Today', tag:'verified' },
+      { breaking:false, headline:'Taylor Swift\'s Eras Tour Becomes Highest-Grossing Concert Tour Ever', summary:'Surpassing Elton John\'s record with over $2.4 billion in global revenue. The final leg continues across Asia and Australia.', source:'Billboard', region:'Global', time:'Yesterday', tag:'verified' },
+      { breaking:false, headline:'Grammy AI Disclosure Rule Takes Effect for 2026 Cycle', summary:'Artists must disclose AI tool use in nominated recordings. Several chose to withdraw submissions rather than make public disclosures.', source:'Variety', region:'United States', time:'3 days ago', tag:'verified' },
+      { breaking:false, headline:'Spotify Finally Launches Lossless Audio Tier at $17.99/Month', summary:'Spotify HiFi delivers CD-quality audio after years of delays, competing directly with Apple Music and Tidal.', source:'Pitchfork', region:'Global', time:'2 days ago', tag:'verified' },
+      { breaking:false, headline:'Burna Boy Sells Out 10 US Stadium Dates in 11 Minutes', summary:'The Nigerian Afrobeats star\'s US tour will be the largest solo stadium run by an African artist in music history. Resale prices reached 5x face value.', source:'Rolling Stone', region:'Global', time:'4 days ago', tag:'verified' },
+    ]
+  },
+];
+
+// ── TICKER ──
+const tickerItems = [
+  '🔴 MYTH: 5G causing bird flu — WHO debunks',
+  '✅ Gaza ceasefire talks resume in Cairo',
+  '⚡ GPT-5 launches with multimodal reasoning',
+  '🔴 MYTH: Antarctica ice growing — confirmed FALSE by NASA, ESA, JAXA',
+  '✅ Alzheimer\'s drug trial shows 45% improvement',
+  '📈 IMF cuts global growth forecast to 2.8%',
+  '🔴 MYTH: IMF eliminating cash by 2026 — Reuters fact check finds no such plan',
+  '✅ Avengers: Doomsday breaks opening weekend record',
+  '⚡ TikTok surpasses 2 billion monthly users',
+  '🔴 MYTH: mRNA vaccines alter DNA — biologically impossible, confirmed false',
+  '✅ Kendrick Lamar Super Bowl performance sparks 1,400% streaming surge',
+  '📊 Bitcoin hits $105,000 as ETF flows continue',
+];
+const track = document.getElementById('ticker');
+const doubled = [...tickerItems, ...tickerItems];
+track.innerHTML = doubled.map(t => `<span class="ticker-item">${t}</span><span class="ticker-sep">·</span>`).join('');
+
+// ── COUNTERS ──
+function animateCounter(el, target, duration=1800) {
+  let start = 0, step = target / (duration / 16);
+  const timer = setInterval(() => {
+    start = Math.min(start + step, target);
+    el.textContent = Math.floor(start).toLocaleString();
+    if (start >= target) clearInterval(timer);
+  }, 16);
+}
+setTimeout(() => {
+  animateCounter(document.getElementById('counter1'), 1247);
+  animateCounter(document.getElementById('counter2'), 8392);
+  animateCounter(document.getElementById('counter3'), 24650);
+  animateCounter(document.getElementById('counter4'), 194);
+}, 400);
+
+// ── BUILD MYTHS ──
+function buildMyths(filter='all') {
+  const grid = document.getElementById('mythsGrid');
+  const items = filter === 'all' ? MYTHS : MYTHS.filter(m => m.category === filter);
+  document.getElementById('mythCount').textContent = `${items.length} myths tracked`;
+
+  grid.innerHTML = items.map((m, i) => {
+    const featClass = i === 0 && filter === 'all' ? 'featured' : '';
+    const statusTag = m.status === 'debunked'
+      ? '<span class="mtag mtag-debunked">✓ Debunked</span>'
+      : '<span class="mtag mtag-disputed">⚠ Disputed</span>';
+    return `
+    <div class="myth-card ${featClass} reveal stagger-${(i%5)+1}" data-id="${m.id}">
+      ${featClass ? `<div class="myth-card-visual">
+        <div class="myth-virality">${m.virality}</div>
+        <div class="myth-big-icon">${m.icon}</div>
+      </div>` : ''}
+      <div class="myth-card-body">
+        <div class="spread-meter">
+          <div class="spread-label"><span>Viral Spread</span><span>${m.spread}%</span></div>
+          <div class="meter-bar"><div class="meter-fill" style="width:0%" data-width="${m.spread}%"></div></div>
+        </div>
+        <div class="myth-claim-label">Viral Claim</div>
+        <div class="myth-claim">"${m.claim}"</div>
+        <div class="myth-tags">
+          ${statusTag}
+          ${m.tags.map(t => `<span class="mtag mtag-category">${t}</span>`).join('')}
+          <span class="mtag mtag-source">📰 ${m.source.split(',')[0]}</span>
+        </div>
+        ${!featClass ? `<div class="myth-virality" style="position:static;display:inline-block;margin-top:4px">${m.virality}</div>` : ''}
+        <button class="myth-expand" onclick="toggleMyth(${m.id}, event)">
+          <span>See the verdict</span>
+          <div class="expand-arrow">▼</div>
+        </button>
+        <div class="myth-detail">
+          <div class="myth-detail-inner">
+            <div class="verdict-box">
+              <div class="verdict-label">✓ The Verdict</div>
+              <div class="verdict-text">${m.verdict}</div>
+            </div>
+            <div class="myth-source-line">📡 Verified by: <span>${m.source}</span></div>
+            <div class="myth-source-line" style="margin-top:4px">📲 Spreading on: <span>${m.platforms}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Animate meters after paint
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      grid.querySelectorAll('.meter-fill').forEach(el => {
+        el.style.width = el.dataset.width;
+      });
+    }, 300);
+  });
+
+  observeReveal();
+}
+
+function toggleMyth(id, e) {
+  const card = e.currentTarget.closest('.myth-card');
+  card.classList.toggle('open');
+}
+
+// ── MYTH FILTERS ──
+document.getElementById('filterBar').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildMyths(btn.dataset.filter);
+});
+
+// ── BUILD NEWS ──
+function buildNews() {
+  const tabsWrap = document.getElementById('navTabs');
+  const panelsWrap = document.getElementById('newsPanels');
+
+  tabsWrap.innerHTML = NEWS_TABS.map((tab, i) => `
+    <button class="nav-tab ${i===0?'active':''}" onclick="switchTab('${tab.id}', this)">
+      <div class="tab-dot"></div>
+      ${tab.label}
+    </button>
+  `).join('');
+
+  panelsWrap.innerHTML = NEWS_TABS.map((tab, i) => `
+    <div class="news-panel ${i===0?'active':''}" id="panel-${tab.id}">
+      <div class="news-grid">
+        ${tab.items.map((item, j) => `
+          <div class="news-card reveal stagger-${(j%5)+1}" style="--accent-color:${tab.accent}" onclick="toggleNews(this)">
+            <div class="news-card-head">
+              <div class="ntags">
+                ${item.breaking ? '<span class="ntag ntag-breaking">Breaking</span>' : ''}
+                <span class="ntag ntag-${item.tag}">${item.tag.charAt(0).toUpperCase()+item.tag.slice(1)}</span>
+                <span class="ntag ntag-source">${item.source}</span>
+              </div>
+              <span class="ntime">${item.time}</span>
+            </div>
+            <h3>${item.headline}</h3>
+            <div class="news-card-foot">
+              <div class="nregion">🌍 ${item.region}</div>
+              <div class="nread">Read more →</div>
+            </div>
+            <div class="news-card-detail">
+              <p>${item.summary}</p>
+              <div class="news-source-credit">📰 ${item.source}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleNews(card) {
+  card.classList.toggle('open');
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.news-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+  observeReveal();
+}
+
+// ── SCROLL REVEAL ──
+function observeReveal() {
+  const els = document.querySelectorAll('.reveal:not(.visible)');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  els.forEach(el => io.observe(el));
+}
+
+// ── INIT ──
+buildMyths();
+buildNews();
+observeReveal();
+</script>
+</body>
+</html>
